@@ -12,7 +12,7 @@ void resetPapan() {
 void gambarPapan() {
     erase();
 
-    mvprintw(1, 4, "=== XOX ARENA ===");
+    mvprintw(1, 4, "=== XOX ASAAS===");
 
     int startY = 3;
     int startX = 6;
