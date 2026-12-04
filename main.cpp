@@ -165,3 +165,96 @@ int tampilkanMenuUtama() {
         }
     }
 }
+
+void gambarPapan(const char* pesan) {
+    erase();
+
+    int maksY, maksX;
+    getmaxyx(stdscr, maksY, maksX);
+
+    if (maksY < 20 || maksX < 72) {
+        mvprintw(0, 0, "Terminal terlalu kecil! Perbesar (min 72x20).");
+        refresh();
+        return;
+    }
+
+    const char* teksLengkap = " *** ARENA XOX GANDI|RAYA|ANNE *** ";
+    int panjangTeks = strlen(teksLengkap);
+    int lebarKotak = 55;
+    
+    int offset = (clock() / 200) % panjangTeks;
+    char bufferRunning[100] = "";
+    
+    for (int i = 0; i < lebarKotak; i++) {
+        bufferRunning[i] = teksLengkap[(offset + i) % panjangTeks];
+    }
+    bufferRunning[lebarKotak] = '\0';
+
+    if (has_colors()) attron(COLOR_PAIR(1) | A_BOLD);
+    mvprintw(1, 4, "%s", bufferRunning);
+    if (has_colors()) attroff(COLOR_PAIR(1) | A_BOLD);
+
+    int boardY = 3, boardX = 4;
+    mvprintw(boardY, boardX,     "+---------------------------+");
+    mvprintw(boardY + 1, boardX, "|                           |");
+    mvprintw(boardY + 2, boardX, "|                           |");
+    mvprintw(boardY + 3, boardX, "|                           |");
+    mvprintw(boardY + 4, boardX, "|                           |");
+    mvprintw(boardY + 5, boardX, "|                           |");
+    mvprintw(boardY + 6, boardX, "|                           |");
+    mvprintw(boardY + 7, boardX, "|                           |");
+    mvprintw(boardY + 8, boardX, "+---------------------------+");
+
+    for (int r = 0; r < 3; r++) {
+        for (int c = 0; c < 3; c++) {
+            int y = boardY + 1 + (r * 2);
+            int x = boardX + 3 + (c * 8);
+
+            bool terpilih = (r == kursorBaris && c == kursorKolom);
+            if (terpilih) attron(A_REVERSE | A_BOLD);
+
+            if (papan[r][c] == 'X') {
+                if (has_colors()) attron(COLOR_PAIR(1) | A_BOLD);
+                mvprintw(y, x, "[ X ]");
+                if (has_colors()) attroff(COLOR_PAIR(1) | A_BOLD);
+            } else if (papan[r][c] == 'O') {
+                if (has_colors()) attron(COLOR_PAIR(2) | A_BOLD);
+                mvprintw(y, x, "[ O ]");
+                if (has_colors()) attroff(COLOR_PAIR(2) | A_BOLD);
+            } else {
+                mvprintw(y, x, "[ . ]");
+            }
+
+            if (terpilih) attroff(A_REVERSE | A_BOLD);
+        }
+    }
+
+    int scoreY = 3, scoreX = 35;
+    mvprintw(scoreY, scoreX,     "+----------------------------------+");
+    mvprintw(scoreY + 1, scoreX, "|          INFORMASI SKOR          |");
+    mvprintw(scoreY + 2, scoreX, "+----------------------------------+");
+    mvprintw(scoreY + 3, scoreX, "| Pemain X (%-10s) : %-3d       |", namaPemainX, skorX);
+    mvprintw(scoreY + 4, scoreX, "| Pemain O (%-10s) : %-3d       |", namaPemainO, skorO);
+    mvprintw(scoreY + 5, scoreX, "| Hasil Seri                 : %-3d |", skorSeri);
+    mvprintw(scoreY + 6, scoreX, "+----------------------------------+");
+
+    int ctrlY = 13, ctrlX = 4;
+    mvprintw(ctrlY, ctrlX,     "+---------------------------------------------------------------+");
+    mvprintw(ctrlY + 1, ctrlX, "| [Panah] Gerak | [Spasi/Enter] Pilih | [R] Ronde Baru          |");
+    mvprintw(ctrlY + 2, ctrlX, "|               |                     | [M] Menu  | [Q] Keluar  |");
+    mvprintw(ctrlY + 3, ctrlX, "+---------------------------------------------------------------+");
+
+    mvprintw(18, 4, "Giliran : ");
+    if (pemainSekarang == 'X') {
+        if (has_colors()) attron(COLOR_PAIR(1) | A_BOLD);
+        printw("[%s - X]", namaPemainX);
+        if (has_colors()) attroff(COLOR_PAIR(1) | A_BOLD);
+    } else {
+        if (has_colors()) attron(COLOR_PAIR(2) | A_BOLD);
+        printw("[%s - O]", namaPemainO);
+        if (has_colors()) attroff(COLOR_PAIR(2) | A_BOLD);
+    }
+
+    mvprintw(19, 4, "Status  : %-60s", pesan);
+    refresh();
+}
