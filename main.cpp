@@ -11,6 +11,22 @@
     #define JEDA_MS(ms) usleep((ms) * 1000)
 #endif
 
+#ifdef _WIN32
+    #include <mmsystem.h>
+#endif
+
+void mulaiMusik() {
+#ifdef _WIN32
+    PlaySoundA("lagu.wav", NULL, SND_FILENAME | SND_ASYNC | SND_LOOP | SND_NODEFAULT);
+#endif
+}
+
+void stopMusik() {
+#ifdef _WIN32
+    PlaySoundA(NULL, NULL, 0);
+#endif
+}
+
 char papan[3][3];
 char pemainSekarang;
 int kursorBaris;
@@ -308,6 +324,8 @@ int main() {
         init_pair(2, COLOR_YELLOW, COLOR_BLACK);
     }
 
+    mulaiMusik();
+    
     animasiLoading();
 
     bool programJalan = true;
@@ -387,6 +405,8 @@ int main() {
             programJalan = false;
         }
     }
+
+    stopMusik();
 
     endwin();
     return 0;
