@@ -258,3 +258,136 @@ void gambarPapan(const char* pesan) {
     mvprintw(19, 4, "Status  : %-60s", pesan);
     refresh();
 }
+
+bool prosesLangkah(int r, int c, const char*& pesan, bool& rondeSelesai) {
+    if (papan[r][c] != ' ') {
+        pesan = "Kotak sudah terisi! Pilih kotak kosong lain.";
+        return false;
+    }
+
+    papan[r][c] = pemainSekarang;
+    langkah++;
+
+    if (cekMenangUntuk(pemainSekarang)) {
+        rondeSelesai = true;
+        if (pemainSekarang == 'X') {
+            skorX++;
+            pesan = "LUAR BIASA! PEMAIN X MENANG! Tekan R atau M.";
+        } else {
+            skorO++;
+            pesan = "SELAMAT! PEMAIN O MENANG! Tekan R atau M.";
+        }
+        return true;
+    }
+
+    if (langkah == 9) {
+        rondeSelesai = true;
+        skorSeri++;
+        pesan = "PERMAINAN SERI! Tidak ada yang menang. Tekan R atau M.";
+        return true;
+    }
+
+    pemainSekarang = (pemainSekarang == 'X') ? 'O' : 'X';
+    pesan = "Silakan pilih langkah selanjutnya.";
+    return true;
+}
+
+int main() {
+    srand((unsigned int)time(NULL));
+
+    if (initscr() == NULL) return 1;
+
+    noecho();
+    cbreak();
+    curs_set(0);
+    keypad(stdscr, TRUE);
+
+    if (has_colors()) {
+        start_color();
+        init_pair(1, COLOR_CYAN, COLOR_BLACK);
+        init_pair(2, COLOR_YELLOW, COLOR_BLACK);
+    }
+
+    animasiLoading();
+
+    bool programJalan = true;
+    while (programJalan) {
+        int pilihanMenu = tampilkanMenuUtama();
+
+        if (pilihanMenu == 1) {
+            inputNamaPemain();
+            resetPapan();
+
+            bool selesaiRonde = false;
+            const char* pesan = "Gunakan tombol panah untuk navigasi papan.";
+
+            while (!selesaiRonde) {
+                gambarPapan(pesan);
+
+                
+                timeout(150); 
+                int ch = getch();
+
+                if (ch == ERR) {
+                    continue; 
+                }
+
+                if (ch == 'q' || ch == 'Q') {
+                    programJalan = false;
+                    break;
+                }
+
+                if (ch == 'm' || ch == 'M') {
+                    break; 
+                }
+
+                if (ch == 'r' || ch == 'R') {
+                    resetPapan();
+                    pesan = "Ronde baru dimulai! Giliran X.";
+                    continue;
+                }
+
+                if (cekMenangUntuk('X') || cekMenangUntuk('O') || langkah == 9) {
+                    pesan = "Ronde selesai! Tekan R (Ronde Baru), M (Menu), atau Q (Keluar).";
+                    continue;
+                }
+
+                switch (ch) {
+                    case KEY_UP:
+                        kursorBaris = (kursorBaris + 2) % 3;
+                        pesan = "Kursor bergerak ke atas.";
+                        break;
+                    case KEY_DOWN:
+                        kursorBaris = (kursorBaris + 1) % 3;
+                        pesan = "Kursor bergerak ke bawah.";
+                        break;
+                    case KEY_LEFT:
+                        kursorKolom = (kursorKolom + 2) % 3;
+                        pesan = "Kursor bergerak ke kiri.";
+                        break;
+                    case KEY_RIGHT:
+                        kursorKolom = (kursorKolom + 1) % 3;
+                        pesan = "Kursor bergerak ke kanan.";
+                        break;
+                    case ' ':
+                    case KEY_ENTER:
+                    case 10:
+                    case 13:
+                        {
+                            bool rondeSelesaiTemp = false;
+                            prosesLangkah(kursorBaris, kursorKolom, pesan, rondeSelesaiTemp);
+                        }
+                        break;
+                    default:
+                        pesan = "Tekan tombol panah, spasi/enter, atau R/M/Q.";
+                        break;
+                }
+            }
+        } else {
+            programJalan = false;
+        }
+    }
+
+    endwin();
+    return 0;
+}
